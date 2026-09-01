@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Diabetes Risk Assessment</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #173b6c;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .result-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .risk-high {
+            color: #c62828;
+        }
+
+        .risk-low {
+            color: #2e7d32;
+        }
+
+        .probability {
+            font-size: 48px;
+            font-weight: bold;
+            color: #173b6c;
+            margin: 15px 0;
+        }
+
+        .risk-text {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .explanation-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .explanation-card h2 {
+            color: #173b6c;
+            margin-top: 0;
+        }
+
+        .feature {
+            margin: 18px 0;
+        }
+
+        .feature-name {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .bar-container {
+            background: #e9edf3;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .positive {
+            background: #d9534f;
+        }
+
+        .negative {
+            background: #4caf50;
+        }
+
+        .value {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .button-area {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #173b6c;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .disclaimer {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🩺 Diabetes Risk Assessment</h1>
+        <p>Explainable AI powered prediction</p>
+    </div>
+
+
+    <div class="result-card">
+
+        {% if prediction == 1 %}
+
+            <div class="risk-text risk-high">
+                ⚠️ Higher Diabetes Risk
+            </div>
+
+            <p>
+                The model predicts a higher risk of diabetes.
+            </p>
+
+        {% else %}
+
+            <div class="risk-text risk-low">
+                ✅ Lower Diabetes Risk
+            </div>
+
+            <p>
+                The model predicts a lower risk of diabetes.
+            </p>
+
+        {% endif %}
+
+
+        <div class="probability">
+            {{ probability }}%
+        </div>
+
+        <p>Predicted diabetes probability</p>
+
+    </div>
+
+
+    <div class="explanation-card">
+
+        <h2>🧠 Why did the model make this prediction?</h2>
+
+        <p>
+            SHAP explains how each patient feature influenced the
+            model's prediction.
+        </p>
+
+
+        {% for item in explanations %}
+
+            <div class="feature">
+
+                <div class="feature-name">
+                    {{ item.feature }}
+                </div>
+
+                <div class="bar-container">
+
+                    <div
+                        class="bar
+                        {% if 'increases' in item.value %}
+                            positive
+                        {% else %}
+                            negative
+                        {% endif %}"
+                        style="width: {{ item.bar_width }}%;">
+                    </div>
+
+                </div>
+
+                <div class="value">
+                    {{ item.value }}
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="button-area">
+
+        <a href="/" class="button">
+            ← Check Another Patient
+        </a>
+
+    </div>
+
+
+    <div class="disclaimer">
+        AI-based screening support only. This system is not a medical diagnosis.
+    </div>
+
+</div>
+
+</body>
+</html>
