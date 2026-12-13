@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Patient Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #173b6c;
+            margin: 0 0 10px;
+        }
+
+        .patient-info {
+            color: #555;
+            font-size: 17px;
+        }
+
+        .history {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #173b6c;
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #eef5ff;
+            color: #173b6c;
+        }
+
+        .high {
+            color: #d62828;
+            font-weight: bold;
+        }
+
+        .low {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .xai-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #173b6c;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .xai-link:hover {
+            text-decoration: underline;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #173b6c;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .button:hover {
+            background: #0f2d52;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                width: 85%;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>👤 Patient Details</h1>
+
+        <div class="patient-info">
+            <strong>Name:</strong> {{ patient.name }}
+            <br><br>
+            <strong>Age:</strong> {{ patient.age }}
+        </div>
+
+    </div>
+
+
+    <div class="history">
+
+        <h2>📋 Prediction History</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Risk</th>
+                    <th>Probability</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in predictions %}
+
+                <tr>
+
+                    <td>
+                        {{ item.created_at|date:"d M Y, H:i" }}
+                    </td>
+
+                    <td>
+
+                        {% if item.prediction == 1 %}
+
+                            <span class="high">
+                                🔴 High Risk
+                            </span>
+
+                        {% else %}
+
+                            <span class="low">
+                                🟢 Low Risk
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ item.probability }}%
+
+                        <br>
+
+                        <a
+                            href="{% url 'prediction_detail' item.id %}"
+                            class="xai-link"
+                        >
+                            🧠 View AI Explanation
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">
+                        No prediction history available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <a href="/dashboard/" class="button">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Diabetes Risk Dashboard</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+
+        .container {
+            width: 92%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+
+        .header-left h1 {
+            margin: 0;
+            font-size: 40px;
+            color: #17447e;
+        }
+
+
+        .header-left p {
+            margin-top: 15px;
+            font-size: 20px;
+            color: #555;
+        }
+
+
+        /* =========================
+           LOGOUT
+        ========================= */
+
+        .logout-btn {
+            text-decoration: none;
+            background: #dc2626;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+
+        .logout-btn:hover {
+            background: #b91c1c;
+        }
+
+
+        /* =========================
+           DASHBOARD CARDS
+        ========================= */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+
+        .card h3 {
+            margin: 0 0 15px;
+            color: #555;
+            font-size: 18px;
+        }
+
+
+        .card p {
+            margin: 0;
+            font-size: 42px;
+            font-weight: bold;
+            color: #17447e;
+        }
+
+
+        /* =========================
+           RISK CHART
+        ========================= */
+
+        .chart-box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+
+        .chart-box h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 26px;
+            color: #172033;
+        }
+
+
+        .chart-container {
+            margin-top: 20px;
+        }
+
+
+        .chart-bar {
+            margin-bottom: 25px;
+        }
+
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+
+        .bar-label span {
+            font-weight: bold;
+            color: #374151;
+        }
+
+
+        .bar-label strong {
+            color: #172033;
+        }
+
+
+        .bar-background {
+            width: 100%;
+            height: 24px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+
+        .high-bar {
+            height: 100%;
+            background: #dc2626;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+
+        .low-bar {
+            height: 100%;
+            background: #16a34a;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+
+        /* =========================
+           TABLE BOX
+        ========================= */
+
+        .table-box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+
+        .table-box h2 {
+            margin-top: 0;
+            font-size: 30px;
+        }
+
+
+        /* =========================
+           SEARCH
+        ========================= */
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            margin-bottom: 25px;
+        }
+
+
+        .search-form input {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+
+        .search-form input:focus {
+            border-color: #17447e;
+        }
+
+
+        .search-form button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #17447e;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+
+        .search-form button:hover {
+            background: #123661;
+        }
+
+
+        .clear-btn {
+            padding: 13px 20px;
+            background: #e5e7eb;
+            color: #374151;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           SEARCH RESULT
+        ========================= */
+
+        .search-result {
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           TABLE
+        ========================= */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+
+        th {
+            background: #eaf2ff;
+            color: #17447e;
+            padding: 16px;
+            text-align: left;
+            font-size: 17px;
+        }
+
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 16px;
+        }
+
+
+        /* =========================
+           PATIENT LINK
+        ========================= */
+
+        .patient-link {
+            color: #17447e;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+
+        .patient-link:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =========================
+           RISK STATUS
+        ========================= */
+
+        .high-risk {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+
+        .low-risk {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           ACTION BUTTON
+        ========================= */
+
+        .actions {
+            margin-top: 30px;
+        }
+
+
+        .new-prediction {
+            display: inline-block;
+            text-decoration: none;
+            background: #17447e;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+
+        .new-prediction:hover {
+            background: #123661;
+        }
+
+
+        /* =========================
+           MOBILE RESPONSIVE
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+
+            .header-left h1 {
+                font-size: 30px;
+            }
+
+
+            .search-form {
+                flex-direction: column;
+            }
+
+
+            table {
+                font-size: 14px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="header">
+
+        <div class="header-left">
+
+            <h1>
+                🩺 Diabetes Risk Dashboard
+            </h1>
+
+            <p>
+                Patient prediction and risk monitoring dashboard
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'logout' %}"
+            class="logout-btn"
+        >
+            Logout
+        </a>
+
+    </div>
+
+
+
+    <!-- =========================
+         DASHBOARD CARDS
+    ========================= -->
+
+    <div class="cards">
+
+
+        <div class="card">
+
+            <h3>
+                Total Patients
+            </h3>
+
+            <p>
+                {{ total_patients }}
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h3>
+                Total Predictions
+            </h3>
+
+            <p>
+                {{ total_predictions }}
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h3>
+                High Risk
+            </h3>
+
+            <p>
+                {{ high_risk }}
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h3>
+                Low Risk
+            </h3>
+
+            <p>
+                {{ low_risk }}
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================
+         RISK CHART
+    ========================= -->
+
+    <div class="chart-box">
+
+        <h2>
+            Diabetes Risk Overview
+        </h2>
+
+
+        <div class="chart-container">
+
+
+            <!-- HIGH RISK -->
+
+            <div class="chart-bar">
+
+                <div class="bar-label">
+
+                    <span>
+                        🔴 High Risk
+                    </span>
+
+                    <strong>
+                        {{ high_risk }}
+                    </strong>
+
+                </div>
+
+
+                <div class="bar-background">
+
+                    <div
+                        class="high-bar"
+                        style="width: {% if total_predictions %}{% widthratio high_risk total_predictions 100 %}{% else %}0{% endif %}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- LOW RISK -->
+
+            <div class="chart-bar">
+
+                <div class="bar-label">
+
+                    <span>
+                        🟢 Low Risk
+                    </span>
+
+                    <strong>
+                        {{ low_risk }}
+                    </strong>
+
+                </div>
+
+
+                <div class="bar-background">
+
+                    <div
+                        class="low-bar"
+                        style="width: {% if total_predictions %}{% widthratio low_risk total_predictions 100 %}{% else %}0{% endif %}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         RECENT PREDICTIONS
+    ========================= -->
+
+    <div class="table-box">
+
+
+        <h2>
+            Recent Predictions
+        </h2>
+
+
+
+        <!-- SEARCH -->
+
+        <form
+            method="GET"
+            class="search-form"
+        >
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search patient name..."
+                value="{{ search_query }}"
+            >
+
+
+            <button type="submit">
+                Search
+            </button>
+
+
+            {% if search_query %}
+
+                <a
+                    href="{% url 'dashboard' %}"
+                    class="clear-btn"
+                >
+                    Clear
+                </a>
+
+            {% endif %}
+
+        </form>
+
+
+
+        {% if search_query %}
+
+            <div class="search-result">
+
+                Search results for:
+
+                <strong>
+                    {{ search_query }}
+                </strong>
+
+            </div>
+
+        {% endif %}
+
+
+
+        <!-- TABLE -->
+
+        <table>
+
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Patient
+                    </th>
+
+                    <th>
+                        Age
+                    </th>
+
+                    <th>
+                        Risk
+                    </th>
+
+                    <th>
+                        Probability
+                    </th>
+
+                    <th>
+                        Date
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+
+            <tbody>
+
+
+                {% for item in recent_predictions %}
+
+
+                <tr>
+
+
+                    <td>
+
+                        <a
+                            href="{% url 'patient_detail' item.patient.id %}"
+                            class="patient-link"
+                        >
+                            {{ item.patient.name }}
+                        </a>
+
+                    </td>
+
+
+                    <td>
+                        {{ item.patient.age }}
+                    </td>
+
+
+                    <td>
+
+
+                        {% if item.prediction == 1 %}
+
+                            <span class="high-risk">
+                                High Risk
+                            </span>
+
+                        {% else %}
+
+                            <span class="low-risk">
+                                Low Risk
+                            </span>
+
+                        {% endif %}
+
+
+                    </td>
+
+
+                    <td>
+                        {{ item.probability }}%
+                    </td>
+
+
+                    <td>
+                        {{ item.created_at|date:"d M Y, H:i" }}
+                    </td>
+
+
+                </tr>
+
+
+                {% empty %}
+
+
+                <tr>
+
+                    <td colspan="5">
+
+                        No patients found.
+
+                    </td>
+
+                </tr>
+
+
+                {% endfor %}
+
+
+            </tbody>
+
+
+        </table>
+
+
+
+        <!-- NEW PREDICTION -->
+
+        <div class="actions">
+
+
+            <a
+                href="{% url 'home' %}"
+                class="new-prediction"
+            >
+                ← New Prediction
+            </a>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

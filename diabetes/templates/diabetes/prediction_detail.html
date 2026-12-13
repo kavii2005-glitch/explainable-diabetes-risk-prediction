@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Prediction Explanation</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #173b6c;
+            margin: 0 0 10px;
+        }
+
+        .patient-info {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #eef5ff;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #173b6c;
+        }
+
+        .probability {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .explanation {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #173b6c;
+            margin-top: 0;
+        }
+
+        .feature {
+            margin-bottom: 22px;
+        }
+
+        .feature-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .feature-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .feature-value {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 12px;
+            background: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-positive {
+            height: 100%;
+            background: #d62828;
+            border-radius: 10px;
+        }
+
+        .bar-negative {
+            height: 100%;
+            background: #198754;
+            border-radius: 10px;
+        }
+
+        .positive-text {
+            color: #d62828;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .negative-text {
+            color: #198754;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #173b6c;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .button:hover {
+            background: #0f2d52;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff8e1;
+            border-radius: 8px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                width: 85%;
+            }
+
+            .feature-header {
+                display: block;
+            }
+
+            .feature-value {
+                display: block;
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Patient Information -->
+
+    <div class="header">
+
+        <h1>🧠 AI Prediction Explanation</h1>
+
+        <div class="patient-info">
+
+            <strong>Patient:</strong>
+            {{ patient.name }}
+
+            <br>
+
+            <strong>Age:</strong>
+            {{ patient.age }}
+
+            <br>
+
+            <strong>Prediction Date:</strong>
+            {{ prediction.created_at|date:"d M Y, H:i" }}
+
+        </div>
+
+
+        <div class="result">
+
+            <div class="result-title">
+                Diabetes Risk Assessment
+            </div>
+
+            {% if prediction.prediction == 1 %}
+
+                <div class="probability">
+                    🔴 High Risk
+                </div>
+
+            {% else %}
+
+                <div class="probability">
+                    🟢 Low Risk
+                </div>
+
+            {% endif %}
+
+            <div>
+                Model Probability:
+                <strong>{{ prediction.probability }}%</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SHAP Explanation -->
+
+    <div class="explanation">
+
+        <h2>🔍 Why did the AI make this prediction?</h2>
+
+        <p>
+            SHAP (SHapley Additive exPlanations) shows how each
+            patient feature influenced the model's prediction.
+        </p>
+
+
+        {% for item in explanations %}
+
+        <div class="feature">
+
+            <div class="feature-header">
+
+                <span class="feature-name">
+                    {{ item.feature }}
+                </span>
+
+                <span class="feature-value">
+                    {{ item.value }}
+                </span>
+
+            </div>
+
+
+            <div class="bar-container">
+
+                {% if item.direction == "positive" %}
+
+                    <div
+                        class="bar-positive"
+                        style="width: {{ item.bar_width }}%;">
+                    </div>
+
+                {% else %}
+
+                    <div
+                        class="bar-negative"
+                        style="width: {{ item.bar_width }}%;">
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if item.direction == "positive" %}
+
+                <div class="positive-text">
+                    ↑ This feature increases the predicted diabetes risk
+                </div>
+
+            {% else %}
+
+                <div class="negative-text">
+                    ↓ This feature decreases the predicted diabetes risk
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+
+        <a
+            href="{% url 'patient_detail' patient.id %}"
+            class="button">
+            ← Back to Patient History
+        </a>
+
+    </div>
+
+
+    <div class="disclaimer">
+        <strong>Disclaimer:</strong>
+        This AI system provides screening support only.
+        It is not a medical diagnosis. Please consult a qualified
+        healthcare professional for medical decisions.
+    </div>
+
+</div>
+
+</body>
+</html>

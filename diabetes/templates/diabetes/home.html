@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html>
+
 <head>
+
     <title>Explainable Diabetes Risk Prediction</title>
 
     <style>
+
         body {
             font-family: Arial, sans-serif;
             background: #f4f7fb;
@@ -49,16 +52,25 @@
             color: #333;
         }
 
-        input {
+        input,
+        select {
             padding: 11px;
             border: 1px solid #ccc;
             border-radius: 6px;
             font-size: 15px;
+            background: white;
         }
 
-        input:focus {
+        input:focus,
+        select:focus {
             outline: none;
             border-color: #3578e5;
+        }
+
+        input:disabled {
+            background: #eeeeee;
+            color: #777;
+            cursor: not-allowed;
         }
 
         .button-area {
@@ -87,6 +99,17 @@
             border-radius: 7px;
             color: #444;
             font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .notice {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff7e6;
+            border-radius: 7px;
+            color: #6b4f00;
+            font-size: 13px;
+            line-height: 1.5;
         }
 
         .footer {
@@ -97,6 +120,7 @@
         }
 
         @media (max-width: 750px) {
+
             .container {
                 width: 85%;
             }
@@ -104,87 +128,347 @@
             .form-grid {
                 grid-template-columns: 1fr;
             }
+
         }
+
     </style>
+
 </head>
+
 
 <body>
 
+
 <div class="container">
 
-    <h1>🩺 Explainable Diabetes Risk Prediction</h1>
+
+    <h1>
+        🩺 Explainable Diabetes Risk Prediction
+    </h1>
+
 
     <p class="subtitle">
         AI-powered diabetes risk assessment with explainable results
     </p>
 
+
     <form method="POST">
+
         {% csrf_token %}
+
 
         <div class="form-grid">
 
-            <div class="field">
-                <label>Pregnancies</label>
-                <input type="number" name="pregnancies" min="0" max="20" required>
-            </div>
+
+            <!-- Patient Name -->
 
             <div class="field">
-                <label>Glucose (mg/dL)</label>
-                <input type="number" step="any" name="glucose" min="0" max="300" required>
+
+                <label for="name">
+                    Patient Name
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter patient name"
+                    required
+                >
+
             </div>
 
-            <div class="field">
-                <label>Blood Pressure (mmHg)</label>
-                <input type="number" step="any" name="blood_pressure" min="0" max="200" required>
-            </div>
+
+            <!-- Gender -->
 
             <div class="field">
-                <label>Skin Thickness (mm)</label>
-                <input type="number" step="any" name="skin_thickness" min="0" max="100" required>
+
+                <label for="gender">
+                    Gender
+                </label>
+
+                <select
+                    id="gender"
+                    name="gender"
+                    required
+                    onchange="handleGenderChange()"
+                >
+
+                    <option value="">
+                        Select Gender
+                    </option>
+
+                    <option value="male">
+                        Male
+                    </option>
+
+                    <option value="female">
+                        Female
+                    </option>
+
+                </select>
+
             </div>
 
-            <div class="field">
-                <label>Insulin (µU/mL)</label>
-                <input type="number" step="any" name="insulin" min="0" max="1000" required>
-            </div>
+
+            <!-- Pregnancies -->
 
             <div class="field">
-                <label>BMI</label>
-                <input type="number" step="any" name="bmi" min="0" max="70" required>
+
+                <label for="pregnancies">
+                    Pregnancies (Female patients only)
+                </label>
+
+                <input
+                    type="number"
+                    id="pregnancies"
+                    name="pregnancies"
+                    min="0"
+                    max="20"
+                    value="0"
+                    disabled
+                >
+
             </div>
 
-            <div class="field">
-                <label>Diabetes Pedigree Function</label>
-                <input type="number" step="any" name="pedigree" min="0" max="3" required>
-            </div>
+
+            <!-- Glucose -->
 
             <div class="field">
-                <label>Age</label>
-                <input type="number" name="age" min="1" max="120" required>
+
+                <label for="glucose">
+                    Glucose (mg/dL)
+                </label>
+
+                <input
+                    type="number"
+                    step="any"
+                    id="glucose"
+                    name="glucose"
+                    min="0"
+                    max="300"
+                    required
+                >
+
             </div>
+
+
+            <!-- Blood Pressure -->
+
+            <div class="field">
+
+                <label for="blood_pressure">
+                    Blood Pressure (mmHg)
+                </label>
+
+                <input
+                    type="number"
+                    step="any"
+                    id="blood_pressure"
+                    name="blood_pressure"
+                    min="0"
+                    max="200"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Skin Thickness -->
+
+            <div class="field">
+
+                <label for="skin_thickness">
+                    Skin Thickness (mm)
+                </label>
+
+                <input
+                    type="number"
+                    step="any"
+                    id="skin_thickness"
+                    name="skin_thickness"
+                    min="0"
+                    max="100"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Insulin -->
+
+            <div class="field">
+
+                <label for="insulin">
+                    Insulin (µU/mL)
+                </label>
+
+                <input
+                    type="number"
+                    step="any"
+                    id="insulin"
+                    name="insulin"
+                    min="0"
+                    max="1000"
+                    required
+                >
+
+            </div>
+
+
+            <!-- BMI -->
+
+            <div class="field">
+
+                <label for="bmi">
+                    BMI
+                </label>
+
+                <input
+                    type="number"
+                    step="any"
+                    id="bmi"
+                    name="bmi"
+                    min="0"
+                    max="70"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Diabetes Pedigree -->
+
+            <div class="field">
+
+                <label for="pedigree">
+                    Diabetes Pedigree Function
+                </label>
+
+                <input
+                    type="number"
+                    step="any"
+                    id="pedigree"
+                    name="pedigree"
+                    min="0"
+                    max="3"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Age -->
+
+            <div class="field">
+
+                <label for="age">
+                    Age
+                </label>
+
+                <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    min="1"
+                    max="120"
+                    required
+                >
+
+            </div>
+
 
         </div>
 
+
+        <!-- Predict Button -->
+
         <div class="button-area">
+
             <button type="submit">
                 Predict Diabetes Risk
             </button>
+
         </div>
+
 
     </form>
 
+
+    <!-- How it works -->
+
     <div class="info">
-        <strong>How it works:</strong><br>
+
+        <strong>How it works:</strong>
+        <br>
+
         The system uses a machine learning model to estimate diabetes
         risk and SHAP-based Explainable AI to show which patient factors
         influenced the prediction.
+
     </div>
 
-    <div class="footer">
-        AI-based screening support — Not a medical diagnosis
+
+    <!-- Dataset Notice -->
+
+    <div class="notice">
+
+        <strong>Dataset Note:</strong>
+        <br>
+
+        The current machine learning model is trained using the
+        Pima Indians Diabetes Dataset, which contains female
+        patient records. Therefore, the Pregnancies feature is
+        applicable to female patients.
+
     </div>
+
+
+    <!-- Footer -->
+
+    <div class="footer">
+
+        AI-based screening support — Not a medical diagnosis
+
+    </div>
+
 
 </div>
 
+
+<script>
+
+    function handleGenderChange() {
+
+        const gender = document.getElementById("gender").value;
+        const pregnancies = document.getElementById("pregnancies");
+
+        if (gender === "male") {
+
+            pregnancies.value = 0;
+            pregnancies.disabled = true;
+
+        }
+
+        else if (gender === "female") {
+
+            pregnancies.disabled = false;
+            pregnancies.value = "";
+
+        }
+
+        else {
+
+            pregnancies.value = 0;
+            pregnancies.disabled = true;
+
+        }
+
+    }
+
+</script>
+
+
 </body>
+
 </html>
